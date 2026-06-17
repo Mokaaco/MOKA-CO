@@ -1,0 +1,888 @@
+!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moka & Co. - Cafetería Inteligente</title>
+   
+    <link rel="stylesheet" href="styles.css">
+    
+
+    <style>
+        .nav-actions-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .nav-cart-btn {
+            background-color: #6d4c41;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: bold;
+            font-size: 14px;
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+
+        .nav-cart-btn:hover {
+            background-color: #5d4037;
+            transform: scale(1.05);
+        }
+
+        #cart-count {
+            background-color: #ff5722;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 7px;
+            font-size: 12px;
+        }
+
+        .btn-agregar {
+            background-color: #6d4c41;
+            color: white;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 12px;
+            font-weight: bold;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        .btn-agregar:hover {
+            background-color: #5d4037;
+        }
+
+        /* Lista de productos dentro del carrito */
+        .cart-items-list {
+            max-height: 240px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            padding-right: 5px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px dashed #e0e0e0;
+        }
+
+        .btn-eliminar {
+            background: #e53935;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 3px 8px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .btn-eliminar:hover {
+            background: #c62828;
+        }
+
+        .smart-select, .smart-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d7ccc8;
+            border-radius: 6px;
+            margin-top: 6px;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        .row-inputs {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .icon-persona {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            vertical-align: middle;
+        }
+
+        /* --- NUEVOS ESTILOS PARA LA IA BARISTA --- */
+        .ai-barista-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 320px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            z-index: 1000;
+            overflow: hidden;
+            font-family: inherit;
+        }
+        .ai-barista-header {
+            background: #6d4c41;
+            color: white;
+            padding: 12px 15px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .ai-barista-body {
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #d7ccc8;
+            border-top: none;
+            border-radius: 0 0 12px 12px;
+        }
+        .ai-chat-box {
+            height: 250px;
+            overflow-y: auto;
+            padding: 15px;
+            background: #faf8f5;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .ai-message {
+            background: #e0e0e0;
+            color: #333;
+            padding: 10px 14px;
+            border-radius: 15px;
+            border-bottom-left-radius: 3px;
+            max-width: 85%;
+            align-self: flex-start;
+            font-size: 13.5px;
+            line-height: 1.4;
+        }
+        .user-message {
+            background: #ff5722;
+            color: white;
+            padding: 10px 14px;
+            border-radius: 15px;
+            border-bottom-right-radius: 3px;
+            max-width: 85%;
+            align-self: flex-end;
+            font-size: 13.5px;
+            line-height: 1.4;
+        }
+        .ai-input-area {
+            display: flex;
+            padding: 10px;
+            background: #fff;
+            border-top: 1px solid #eee;
+        }
+        .ai-input-area input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #d7ccc8;
+            border-radius: 20px;
+            margin-right: 8px;
+            outline: none;
+            font-family: inherit;
+        }
+        .ai-input-area button {
+            background: #6d4c41;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        .ai-input-area button:hover {
+            background: #5d4037;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#inicio" class="nav-logo">Moka & Co.</a>
+            
+            <div class="nav-menu">
+                <a href="#inicio" class="nav-link">Inicio</a>
+                <a href="#historia" class="nav-link">Historia</a>
+                <a href="#productos" class="nav-link">Productos</a>
+                <a href="#novedades" class="nav-link">Promociones</a>
+                <a href="#contacto" class="nav-link">Contacto</a>
+                <a href="#datos-empresa" class="nav-link">Ubicación</a>
+            </div>
+
+            <div class="nav-actions-container">
+                <button class="nav-cart-btn" onclick="toggleCartModal()" title="Ver Carrito">
+                    🛒 <span>Carrito</span> <span id="cart-count">0</span>
+                </button>
+
+                <button class="nav-user-btn" onclick="toggleModal()" title="Mi Cuenta">
+                    <svg viewBox="0 0 24 24" class="icon-persona">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <span class="user-text">Mi Cuenta</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <header id="inicio">
+        <div class="header-content">
+            <div class="logo-box">
+                <img src="imagenes/logo.jpeg" alt="Logotipo de Moka & Co." class="logo-img">
+            </div>
+            <h1>Moka & Co.</h1>
+            <p class="eslogan">Tradición que se tuesta, tecnología que conecta</p>
+        </div>
+        <div class="wave"></div>
+    </header>
+
+    <main class="main-container">
+        
+        <section id="sobre-nosotros" class="seccion-card animate-fade-in">
+            <h2>Quiénes Somos</h2>
+            <p class="intro-text"><strong>Descripción del negocio:</strong> Moka & Co. es un concept innovador que fusiona la pasión por el buen café con la era digital. Nos especializamos en crear un espacio donde la comodidad tecnológica y el grano de alta especialidad conviven en perfecta armonía.</p>
+            
+            <div class="historia-card" id="historia">
+                <h3>Nuestra Historia</h3>
+                <p>Nacimos de la idea de que el café del día a día no tiene por qué ser monótono ni lento. Un grupo de baristas y entusiastas de la tecnología se unieron para automatizar los procesos de alta precisión en el filtrado, manteniendo intactas las notas y el alma del grano tradicional.</p>
+            </div>
+
+            <div class="metas-container" id="mision-vision">
+                <div class="meta-box">
+                    <div class="meta-icon">🚀</div>
+                    <h3>Misión</h3>
+                    <p>Ofrecer a nuestros clientes un café excepcional mediante procesos automatizados e inteligentes, optimizando su tiempo y garantizando un sabor perfecto en cada visita.</p>
+                </div>
+                <div class="meta-box">
+                    <div class="meta-icon">🌍</div>
+                    <h3>Visión</h3>
+                    <p>Ser la cadena de cafeterías inteligentes líder en el mercado, reconocida por la innovación tecnológica, la sostenibilidad y la excelencia de nuestros productos a nivel global.</p>
+                </div>
+            </div>
+
+            <div class="metas-container" id="objetivos" style="margin-top: 20px;">
+                <div class="meta-box unique-box">
+                    <div class="meta-icon">🎯</div>
+                    <h3>Nuestro Objetivo</h3>
+                    <p>Transformar la experiencia de tomar café integrando tecnología de punta para ofrecer un servicio rápido, personalizado y de la más alta calidad.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="productos" class="seccion-card">
+            <h2>Nuestro Menú Inteligente</h2>
+            
+            <h3 class="categoria-titulo">☕ Cafés Especiales</h3>
+            <div class="menu-grid">
+                <div class="producto-card">
+                    <div class="img-container">
+                        <img src="imagenes/latte.jpg" alt="Café Moka & Co.">
+                        <span class="precio-tag">$65.00 MXN</span>
+                    </div>
+                    <div class="producto-info">
+                        <h3>Latte</h3>
+                        <p>Una bebida más suave donde predomina la leche espumada sobre una base de espresso.</p>
+                        <button class="btn-agregar" onclick="agregarAlCarrito('Latte', 65.00)">Agregar al carrito</button>
+                    </div>
+                </div>
+
+                <div class="producto-card">
+                    <div class="img-container">
+                        <img src="imagenes/capu.jpg" alt="Café Moka & Co.">
+                        <span class="precio-tag">$60.00 MXN</span>
+                    </div>
+                    <div class="producto-info">
+                        <h3>Cappuccino</h3>
+                        <p>Equilibrio perfecto de un tercio de espresso, un tercio de leche texturizada y un tercio de espuma de leche.</p>
+                        <button class="btn-agregar" onclick="agregarAlCarrito('Cappuccino', 60.00)">Agregar al carrito</button>
+                    </div>
+                </div>
+
+                <div class="producto-card">
+                    <div class="img-container">
+                        <img src="imagenes/expre.png" alt="Café Moka & Co.">
+                        <span class="precio-tag">$45.00 MXN</span>
+                    </div>
+                    <div class="producto-info">
+                        <h3>Espresso</h3>
+                        <p>Café negro y concentrado, extraído a alta presión. La base de casi todas las bebidas.</p>
+                        <button class="btn-agregar" onclick="agregarAlCarrito('Espresso', 45.00)">Agregar al carrito</button>
+                    </div>
+                </div>
+
+                <div class="producto-card">
+                    <div class="img-container">
+                        <img src="imagenes/america.jpeg" alt="Café Moka & Co.">
+                        <span class="precio-tag">$50.00 MXN</span>
+                    </div>
+                    <div class="producto-info">
+                        <h3>Americano</h3>
+                        <p>Un espresso diluido con agua caliente para hacerlo más suave y ligero.</p>
+                        <button class="btn-agregar" onclick="agregarAlCarrito('Americano', 50.00)">Agregar al carrito</button>
+                    </div>
+                </div>
+
+                <div class="producto-card">
+                    <div class="img-container">
+                        <img src="imagenes/moka.webp" alt="Cafe Moka & Co.">
+                        <span class="precio-tag">$70.00 MXN</span>
+                    </div>
+                    <div class="producto-info">
+                        <h3>Mocha</h3>
+                        <p>Un latte al que se le añade chocolate o cacao, ideal para los amantes de los sabores dulces.</p>
+                        <button class="btn-agregar" onclick="agregarAlCarrito('Mocha', 70.00)">Agregar al carrito</button>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="categoria-titulo">🥪 Opciones Saladas</h3>
+            <div class="menu-grid">
+                <div class="producto-card">
+                    <div class="img-container">
+                        <img src="imagenes/baga.jpg" alt="Baguette Moka & Co.">
+                        <span class="precio-tag">$110.00 MXN</span>
+                    </div>
+                    <div class="producto-info">
+                        <h3>Baguettes</h3>
+                        <p>Crujiente pan baguette artesanal relleno de jamón serrano o salami, queso provolone y aderezo pesto.</p>
+                        <button class="btn-agregar" onclick="agregarAlCarrito('Baguettes', 110.00)">Agregar al carrito</button>
+                    </div>
+                </div>
+
+                <div class="producto-card">
+                    <div class="img-container">
+                        <img src="imagenes/sand9wch.jpeg" alt="Sándwich de Pavo Moka & Co.">
+                        <span class="precio-tag">$95.00 MXN</span>
+                    </div>
+                    <div class="producto-info">
+                        <h3>Sándwich de Pavo</h3>
+                        <p>Preparado con pan de masa madre, pechuga de pavo premium, queso de cabra y espinacas frescas.</p>
+                        <button class="btn-agregar" onclick="agregarAlCarrito('Sándwich de Pavo', 95.00)">Agregar al carrito</button>
+                    </div>
+                </div>
+
+                <div class="producto-card">
+                    <div class="img-container">
+                        <img src="imagenes/bagel.jpg" alt="Bagel Moka & Co.">
+                        <span class="precio-tag">$85.00 MXN</span>
+                    </div>
+                    <div class="producto-info">
+                        <h3>Bagels</h3>
+                        <p>Clásico pan bagel de ajonjolí, tostado y untado con queso crema, rodajas de pepino y alcaparras.</p>
+                        <button class="btn-agregar" onclick="agregarAlCarrito('Bagels', 85.00)">Agregar al carrito</button>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="categoria-titulo">🥐 Panadería Dulce</h3>
+            <div class="menu-grid">
+                <div class="producto-card">
+                    <div class="img-container">
+                        <img src="imagenes/dona choco.webp" alt="Panadería Moka & Co.">
+                        <span class="precio-tag">$35.00 MXN</span>
+                    </div>
+                    <div class="producto-info">
+                        <h3>Donas</h3>
+                        <p>Clásicas donas artesanales esponjosas, disponibles en glaseado tradicional o chocolate fino.</p>
+                        <button class="btn-agregar" onclick="agregarAlCarrito('Donas', 35.00)">Agregar al carrito</button>
+                    </div>
+                </div>
+
+                <div class="producto-card">
+                    <div class="img-container">
+                        <img src="imagenes/cokie.jpg" alt="Panadería Moka & Co.">
+                        <span class="precio-tag">$30.00 MXN</span>
+                    </div>
+                    <div class="producto-info">
+                        <h3>Galletas de chocolate</h3>
+                        <p>La clásica galleta de vainilla o mantequilla con pedacitos de chocolate semiamargo o con leche.</p>
+                        <button class="btn-agregar" onclick="agregarAlCarrito('Galletas de chocolate', 30.00)">Agregar al carrito</button>
+                    </div>
+                </div> 
+
+                <div class="producto-card">
+                    <div class="img-container">
+                        <img src="imagenes/brownie.jpg" alt="Panadería Moka & Co.">
+                        <span class="precio-tag">$45.00 MXN</span>
+                    </div>
+                    <div class="producto-info">
+                        <h3>Brownie</h3>
+                        <p>Bizcocho de chocolate denso y meloso por dentro, con trozos de nuez crujiente.</p>
+                        <button class="btn-agregar" onclick="agregarAlCarrito('Brownie', 45.00)">Agregar al carrito</button>
+                    </div>
+                </div>
+
+                <div class="producto-card">
+                    <div class="img-container">
+                        <img src="imagenes/croasaint.jpg" alt="Panadería Moka & Co.">
+                        <span class="precio-tag">$40.00 MXN</span>
+                    </div>
+                    <div class="producto-info">
+                        <h3>Croissant</h3>
+                        <p>Hojaldre francés clásico elaborado con pura mantequilla, dorado a la perfección.</p>
+                        <button class="btn-agregar" onclick="agregarAlCarrito('Croissant', 40.00)">Agregar al carrito</button>
+                    </div>
+                </div>
+
+                <div class="producto-card">
+                    <div class="img-container">
+                        <img src="imagenes/panke.jpg" alt="Panadería Moka & Co.">
+                        <span class="precio-tag">$42.00 MXN</span>
+                    </div>
+                    <div class="producto-info">
+                        <h3>Panqué de Naranja</h3>
+                        <p>Una rebanada de panqué casero, húmedo e infundido con el aroma cítrico de naranjas naturales.</p>
+                        <button class="btn-agregar" onclick="agregarAlCarrito('Panqué de Naranja', 42.00)">Agregar al carrito</button>
+                    </div>
+                </div>
+
+                <div class="producto-card">
+                    <div class="img-container">
+                        <img src="imagenes/muffin.png" alt="Panadería Moka & Co.">
+                        <span class="precio-tag">$38.00 MXN</span>
+                    </div>
+                    <div class="producto-info">
+                        <h3>Muffin de Chocochips</h3>
+                        <p>Panquecito de vainilla suave colmado de abundantes chispas de chocolate semi-amargo.</p>
+                        <button class="btn-agregar" onclick="agregarAlCarrito('Muffin de Chocochips', 38.00)">Agregar al carrito</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="novedades" class="seccion-card">
+            <h2>Promociones, Eventos y Noticias</h2>
+            <div class="novedades-wrapper">
+                <div class="novedad-bloque promo">
+                    <h3>🎁 Ofertas y Descuentos</h3>
+                    <ul>
+                        <li><strong>¡Smart Morning!</strong> Obtén un 15% de descuento en tu café si ordenas desde nuestra app antes de las 8:00 AM.</li>
+                        <li><strong>Combo Tradición:</strong> Café del día + pieza de pan seleccionada por un precio especial.</li>
+                    </ul>
+                </div>
+                <div class="novedad-bloque evento">
+                    <h3>📅 Próximos Eventos</h3>
+                    <p><strong>Taller de Catación Digital:</strong> Este sábado aprende a identificar las notas de tu café preferido guiado por nuestro sistema inteligente y baristas expertos. ¡Reserva tu lugar!</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="contacto" class="seccion-card">
+            <h2>Contáctanos</h2>
+            <p style="text-align: center; margin-bottom: 20px; color: #6d4c41;">¿Tienes dudas, sugerencias o quieres saber más? Déjanos tus datos:</p>
+            
+            <form action="#" method="POST" class="smart-form">
+                <div class="input-group">
+                    <label for="nombre">Nombre completo</label>
+                    <input type="text" id="nombre" name="nombre" placeholder="Ej. Nombre" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="correo">Correo electrónico</label>
+                    <input type="email" id="correo" name="correo" placeholder="ejemplo@correo.com" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="telefono">Teléfono</label>
+                    <input type="tel" id="telefono" name="telefono" placeholder="5512345678" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="mensaje">Mensaje</label>
+                    <textarea id="mensaje" name="mensaje" rows="4" placeholder="Escribe aquí tu mensaje..." required></textarea>
+                </div>
+
+                <button type="submit" class="btn-submit">Enviar Mensaje</button>
+            </form>
+        </section>
+    </main>
+
+    <footer id="datos-empresa">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h3>Moka & Co.</h3>
+                <p>📍 Av. Paseo de la Reforma 250, Col. Juárez, Cuauhtémoc, 06600 CDMX</p>
+                <p>📞 +52 55 7885 4325</p>
+                <p>✉️ mokaandco@gmail.com</p>
+            </div>
+            <div class="footer-col">
+                <h3>Horarios</h3>
+                <p>Lunes a Viernes:<br>6:00 AM - 10:00 PM</p>
+                <p>Sábados y Domingos:<br>7:00 AM - 9:00 PM</p>
+            </div>
+            <div class="footer-col">
+                <h3>Síguenos</h3>
+                <div class="social-links">
+                    <a href="https://www.instagram.com/mokaa.ndco?igsh=MTNwaGZxeW1mbzg2eA%3D%3D&utm_source=qr" target="_blank" class="social-btn">Instagram</a>
+                    <a href="https://www.facebook.com/share/1H68NW341w/?mibextid=wwXIfr" target="_blank" class="social-btn">Facebook</a>
+                    <a href="https://www.tiktok.com/@mokaco5?_r=1&_t=ZS-973Mc1UHbJX" target="_blank" class="social-btn">TikTok</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Moka & Co. Todos los derechos reservados.</p>
+            <div style="margin-top: 10px; font-size: 0.9em;">
+                <a href="#" onclick="toggleLegalModal('terminos')" style="color: inherit; text-decoration: underline; margin-right: 15px;">Términos y Condiciones</a>
+                <a href="#" onclick="toggleLegalModal('privacidad')" style="color: inherit; text-decoration: underline;">Aviso de Privacidad</a>
+            </div>
+        </div>
+    </footer>
+
+    <div id="auth-modal" class="modal-overlay">
+        <div class="modal-container">
+            <button class="close-modal" onclick="toggleModal()">&times;</button>
+            <h2>Mi Cuenta Inteligente</h2>
+            <p style="text-align: center; margin-bottom: 30px; color: #6d4c41;">Accede a tu cuenta para ordenar desde la mesa, acumular puntos y personalizar tus bebidas.</p>
+            <div class="auth-wrapper">
+                <div class="auth-card">
+                    <h3>Iniciar Sesión</h3>
+                    <form action="#" method="POST" class="smart-form" style="max-width: 100%;">
+                        <div class="input-group">
+                            <label for="login-correo">Correo electrónico</label>
+                            <input type="email" id="login-correo" name="login-correo" placeholder="ejemplo@correo.com" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="login-password">Contraseña</label>
+                            <input type="password" id="login-password" name="login-password" placeholder="••••••••" required>
+                        </div>
+                        <button type="submit" class="btn-submit">Entrar a mi cuenta</button>
+                    </form>
+                </div>
+                <div class="auth-card">
+                    <h3>Crear Nueva Cuenta</h3>
+                    <form action="#" method="POST" class="smart-form" style="max-width: 100%;">
+                        <div class="input-group">
+                            <label for="reg-nombre">Nombre completo</label>
+                            <input type="text" id="reg-nombre" name="reg-nombre" placeholder="Ej. Tu Nombre" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="reg-correo">Correo electrónico</label>
+                            <input type="email" id="reg-correo" name="reg-correo" placeholder="ejemplo@correo.com" required>
+                        </div>
+                        <div class="input-group">
+                            <label for="reg-password">Crea una contraseña</label>
+                            <input type="password" id="reg-password" name="reg-password" placeholder="••••••••" required>
+                        </div>
+                        <button type="submit" class="btn-submit btn-outline">Registrarme</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="cart-modal" class="modal-overlay">
+        <div class="modal-container" style="max-width: 450px;">
+            <button class="close-modal" onclick="toggleCartModal()">&times;</button>
+            <h2>🛒 Carrito de Compras</h2>
+            
+            <div id="cart-items" class="cart-items-list">
+                <p style="text-align: center; color: #777;">El carrito está vacío.</p>
+            </div>
+            
+            <div style="font-weight: bold; font-size: 1.1rem; text-align: right; margin-bottom: 15px; color: #5d4037;">
+                Total: $<span id="cart-total-val">0.00</span> MXN
+            </div>
+            
+            <div class="payment-section" style="border-top: 1px solid #d7ccc8; padding-top: 12px; margin-top: 10px;">
+                <h3 style="font-size: 1.1rem; margin-bottom: 8px;">Método de Pago</h3>
+                <label for="metodo-pago">Selecciona cómo deseas pagar:</label>
+                <select id="metodo-pago" onchange="cambiarMetodoPago()" class="smart-select">
+                    <option value="">-- Elige un método --</option>
+                    <option value="efectivo">💵 Efectivo (Pago en caja)</option>
+                    <option value="tarjeta">💳 Tarjeta de Crédito / Débito</option>
+                </select>
+                
+                <div id="datos-tarjeta" style="display: none; background: #efebe9; padding: 12px; border-radius: 8px; margin-top: 12px;">
+                    <h4 style="margin: 0 0 8px 0; font-size: 0.95rem; color: #5d4037;">Información Bancaria</h4>
+                    <div class="input-group">
+                        <label style="font-size: 12px;">Número de Tarjeta</label>
+                        <input type="text" placeholder="XXXX XXXX XXXX XXXX" maxlength="19" class="smart-input">
+                    </div>
+                    <div class="row-inputs">
+                        <div class="input-group" style="flex: 1;">
+                            <label style="font-size: 12px;">Vencimiento</label>
+                            <input type="text" placeholder="MM/AA" maxlength="5" class="smart-input">
+                        </div>
+                        <div class="input-group" style="flex: 1;">
+                            <label style="font-size: 12px;">CVV</label>
+                            <input type="password" placeholder="***" maxlength="4" class="smart-input">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="btn-submit" style="margin-top: 15px; width: 100%;" onclick="procesarCompra()">Confirmar Pedido</button>
+        </div>
+    </div>
+
+    <div id="legal-modal" class="modal-overlay">
+        <div class="modal-container" style="max-width: 600px; max-height: 80vh; overflow-y: auto;">
+            <button class="close-modal" onclick="closeLegalModal()">&times;</button>
+            <h2 id="legal-title" style="margin-bottom: 20px;">Título</h2>
+            <div id="legal-content" style="text-align: justify; font-size: 14px; line-height: 1.6; color: #555;">
+                </div>
+        </div>
+    </div>
+
+    <div id="ai-barista-widget" class="ai-barista-container">
+        <div class="ai-barista-header" onclick="toggleIA()">
+            🤖 IA Barista <span id="ia-toggle-icon" style="font-size: 12px;">▲</span>
+        </div>
+        <div id="ai-barista-body" class="ai-barista-body" style="display: none;">
+            <div id="ai-chat-box" class="ai-chat-box">
+                <div class="ai-message">¡Hola! Soy tu IA Barista de Moka & Co. ☕ ¿Qué se te antoja hoy? ¿Algo dulce, salado, o necesitas energía con un café fuerte?</div>
+            </div>
+            <div class="ai-input-area">
+                <input type="text" id="ai-input" placeholder="Pregúntame algo..." onkeypress="handleIAKeyPress(event)">
+                <button onclick="enviarMensajeIA()">Enviar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- CÓDIGO ANTERIOR (MODAL CUENTA) ---
+        function toggleModal() {
+            const modal = document.getElementById('auth-modal');
+            modal.classList.toggle('active');
+            document.body.style.overflow = modal.classList.contains('active') ? 'hidden' : 'auto';
+        }
+
+        // --- SISTEMA INTERACTIVO DE CARRITO (ACTUALIZADO CON CANTIDADES) ---
+        let carrito = [];
+
+        function toggleCartModal() {
+            const modal = document.getElementById('cart-modal');
+            modal.classList.toggle('active');
+            document.body.style.overflow = modal.classList.contains('active') ? 'hidden' : 'auto';
+            if (modal.classList.contains('active')) {
+                renderizarCarrito();
+            }
+        }
+
+        function agregarAlCarrito(nombre, precio) {
+            const itemExistente = carrito.find(item => item.nombre === nombre);
+            if (itemExistente) {
+                itemExistente.cantidad++;
+            } else {
+                carrito.push({ nombre, precio, cantidad: 1 });
+            }
+            actualizarContadorNav();
+            alert(`¡${nombre} se agregó al carrito!`);
+        }
+
+        function actualizarContadorNav() {
+            const totalItems = carrito.reduce((acumulado, item) => acumulado + item.cantidad, 0);
+            document.getElementById('cart-count').innerText = totalItems;
+        }
+
+        // NUEVA FUNCIÓN PARA AUMENTAR O DISMINUIR CANTIDAD DESDE EL CARRITO
+        function cambiarCantidad(index, delta) {
+            carrito[index].cantidad += delta;
+            if (carrito[index].cantidad <= 0) {
+                eliminarDelCarrito(index);
+            } else {
+                renderizarCarrito();
+                actualizarContadorNav();
+            }
+        }
+
+        function renderizarCarrito() {
+            const container = document.getElementById('cart-items');
+            const totalVal = document.getElementById('cart-total-val');
+            
+            if (carrito.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #777;">El carrito está vacío.</p>';
+                totalVal.innerText = '0.00';
+                return;
+            }
+            
+            let html = '';
+            let total = 0;
+            
+            carrito.forEach((item, index) => {
+                const subtotal = item.precio * item.cantidad;
+                total += subtotal;
+                // SE AGREGA INTERFAZ PARA ELEGIR CANTIDADES (+ Y -)
+                html += `
+                    <div class="cart-item">
+                        <div>
+                            <strong>${item.nombre}</strong>
+                            <br><small style="color:#888;">$${item.precio.toFixed(2)} c/u</small>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <div style="display:flex; align-items:center; gap:5px; background: #efebe9; border-radius: 12px; padding: 2px 8px;">
+                                <button onclick="cambiarCantidad(${index}, -1)" style="border:none; background:transparent; cursor:pointer; font-weight:bold; color:#6d4c41;">-</button>
+                                <span style="color:#6d4c41; font-weight:bold; min-width:15px; text-align:center;">${item.cantidad}</span>
+                                <button onclick="cambiarCantidad(${index}, 1)" style="border:none; background:transparent; cursor:pointer; font-weight:bold; color:#6d4c41;">+</button>
+                            </div>
+                            <span style="min-width:60px; text-align:right;">$${subtotal.toFixed(2)}</span>
+                            <button class="btn-eliminar" onclick="eliminarDelCarrito(${index})">✕</button>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+            totalVal.innerText = total.toFixed(2);
+        }
+
+        function eliminarDelCarrito(index) {
+            carrito.splice(index, 1);
+            renderizarCarrito();
+            actualizarContadorNav();
+        }
+
+        function cambiarMetodoPago() {
+            const metodo = document.getElementById('metodo-pago').value;
+            const seccionTarjeta = document.getElementById('datos-tarjeta');
+            
+            if (metodo === 'tarjeta') {
+                seccionTarjeta.style.display = 'block';
+            } else {
+                seccionTarjeta.style.display = 'none';
+            }
+        }
+
+        function procesarCompra() {
+            if (carrito.length === 0) {
+                alert('Tu carrito está vacío. Agrega productos primero.');
+                return;
+            }
+            
+            const metodo = document.getElementById('metodo-pago').value;
+            if (!metodo) {
+                alert('Por favor, selecciona un método de pago.');
+                return;
+            }
+            
+            if (metodo === 'tarjeta') {
+                alert('💳 ¡Pago con tarjeta simulado con éxito! Tu orden inteligente está siendo preparada en Moka & Co.');
+            } else {
+                alert('💵 ¡Pedido Confirmado! Puedes pasar a pagar en caja al recibir tus productos.');
+            }
+            
+            // Reiniciar Carrito
+            carrito = [];
+            actualizarContadorNav();
+            toggleCartModal();
+            document.getElementById('metodo-pago').value = '';
+            document.getElementById('datos-tarjeta').style.display = 'none';
+        }
+
+        // --- CÓDIGO PARA AVISOS LEGALES ---
+        function toggleLegalModal(tipo) {
+            const modal = document.getElementById('legal-modal');
+            const titulo = document.getElementById('legal-title');
+            const contenido = document.getElementById('legal-content');
+
+            if (tipo === 'terminos') {
+                titulo.innerText = 'Términos y Condiciones';
+                contenido.innerHTML = `
+                    <p><strong>1. Uso de la plataforma:</strong> Al acceder a nuestra cafetería inteligente y usar nuestra plataforma web, aceptas regirte por estos términos.</p>
+                    <p><strong>2. Pedidos y Pagos:</strong> Los precios están en MXN. Moka & Co. se reserva el derecho de modificar el menú y los precios en cualquier momento.</p>
+                    <p><strong>3. Cancelaciones:</strong> Una vez que un pedido con tarjeta ha comenzado a prepararse, no se podrán realizar cancelaciones ni reembolsos en efectivo.</p>
+                    <p><strong>4. Propiedad Intelectual:</strong> Todo el contenido de este sitio web es propiedad exclusiva de Moka & Co.</p>
+                `;
+            } else if (tipo === 'privacidad') {
+                titulo.innerText = 'Aviso de Privacidad';
+                contenido.innerHTML = `
+                    <p><strong>1. Recopilación de datos:</strong> En Moka & Co. recopilamos tu nombre, correo electrónico y teléfono exclusivamente para gestionar tus pedidos y brindarte un servicio personalizado.</p>
+                    <p><strong>2. Protección de información:</strong> Tus datos de pago están cifrados y no los almacenamos en nuestros servidores.</p>
+                    <p><strong>3. Uso de la información:</strong> No compartiremos, venderemos ni alquilaremos tu información personal a terceros bajo ninguna circunstancia.</p>
+                    <p><strong>4. Derechos ARCO:</strong> Puedes solicitar el acceso, rectificación, cancelación u oposición al uso de tus datos escribiendo a nuestro correo de contacto.</p>
+                `;
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLegalModal() {
+            document.getElementById('legal-modal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // --- NUEVO CÓDIGO LÓGICA IA BARISTA ---
+        function toggleIA() {
+            const body = document.getElementById('ai-barista-body');
+            const icon = document.getElementById('ia-toggle-icon');
+            if (body.style.display === 'none') {
+                body.style.display = 'flex';
+                icon.innerText = '▼';
+            } else {
+                body.style.display = 'none';
+                icon.innerText = '▲';
+            }
+        }
+
+        function handleIAKeyPress(e) {
+            if (e.key === 'Enter') enviarMensajeIA();
+        }
+
+        function enviarMensajeIA() {
+            const input = document.getElementById('ai-input');
+            const text = input.value.trim().toLowerCase();
+            if (!text) return;
+
+            // Agrega mensaje del usuario
+            agregarMensajeChat('user', input.value);
+            input.value = '';
+
+            // Simula la "mente" de la IA pensando y recomendando del menú
+            setTimeout(() => {
+                let respuesta = "Suena bien. Te invito a checar nuestro menú, ¡seguro encuentras algo que te encantará!";
+                
+                if (text.includes('dulce') || text.includes('postre') || text.includes('chocolate')) {
+                    respuesta = "¡Claro! Si tienes antojo de algo dulce, te recomiendo muchísimo nuestro **Mocha** acompañado de un rico **Brownie** o unas **Donas** artesanales.";
+                } else if (text.includes('salado') || text.includes('hambre') || text.includes('comer')) {
+                    respuesta = "Para calmar el hambre, nuestros **Baguettes** con aderezo pesto o el **Sándwich de Pavo** son opciones excelentes y llenadoras.";
+                } else if (text.includes('fuerte') || text.includes('despertar') || text.includes('energia')) {
+                    respuesta = "¡Vamos a despertarte! Un **Espresso** doble extraído a alta presión o nuestro clásico **Americano** te darán toda la energía que necesitas.";
+                } else if (text.includes('suave') || text.includes('leche') || text.includes('frio')) {
+                    respuesta = "Si buscas algo suave y equilibrado, un **Latte** o un **Cappuccino** calientito siempre caen bien al paladar.";
+                } else if (text.includes('hola') || text.includes('buenos dias') || text.includes('buenas tardes')) {
+                    respuesta = "¡Hola de nuevo! Estoy listo para recomendarte lo mejor de Moka & Co. ¿Qué tipo de antojo tienes hoy?";
+                } else if (text.includes('gracias')) {
+                    respuesta = "¡De nada! Aquí estoy si necesitas algo más. ☕";
+                }
+
+                agregarMensajeChat('ai', respuesta);
+            }, 600);
+        }
+
+        function agregarMensajeChat(sender, text) {
+            const chatBox = document.getElementById('ai-chat-box');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = sender === 'user' ? 'user-message' : 'ai-message';
+            // Simple formateo para que la IA resalte los nombres del menú en negrita
+            msgDiv.innerHTML = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            chatBox.appendChild(msgDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        // Cierre general de modales
+        window.onclick = function(event) {
+            const authModal = document.getElementById('auth-modal');
+            const cartModal = document.getElementById('cart-modal');
+            const legalModal = document.getElementById('legal-modal');
+            if (event.target === authModal) toggleModal();
+            if (event.target === cartModal) toggleCartModal();
+            if (event.target === legalModal) closeLegalModal();
+        }
+    </script>
+
+    <script src="script.js"></script>
+</body>
+</html>
